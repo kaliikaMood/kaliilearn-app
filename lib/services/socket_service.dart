@@ -13,20 +13,20 @@ class SocketService {
 
   void connect({required String userId}) {
     if (_socket.connected) {
-      print('⚠️ Socket already connected.');
+      print('Socket already connected.');
       return;
     }
 
     _socket.connect();
 
     _socket.onConnect((_) {
-      print('✅ Connected to socket server');
+      print('Connected to socket server');
       _socket.emit('register', {'userId': userId});
     });
 
-    _socket.onDisconnect((_) => print('❌ Disconnected from server'));
-    _socket.onConnectError((data) => print('⚠️ Connect error: $data'));
-    _socket.onError((data) => print('🔥 Socket error: $data'));
+    _socket.onDisconnect((_) => print('Disconnected from server'));
+    _socket.onConnectError((data) => print('Connect error: $data'));
+    _socket.onError((data) => print('Socket error: $data'));
   }
 
   void joinMeeting({

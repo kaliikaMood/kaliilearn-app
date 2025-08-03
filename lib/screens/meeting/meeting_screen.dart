@@ -73,7 +73,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
     _localRenderer.srcObject = _mediasoupService.localStream;
 
     await _mediasoupService.createSendTransport();
-    // Removed call to createRecvTransport since it doesn't exist in mediasoup_service.dart
   }
 
   void _toggleMic() {
@@ -85,7 +84,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
   }
 
   void _muteAll() {
-    print("Mute all users");
     _mediasoupService.muteAll();
   }
 
@@ -95,13 +93,11 @@ class _MeetingScreenState extends State<MeetingScreen> {
   }
 
   void _endMeeting() {
-    print("Ending meeting");
     _mediasoupService.endMeeting();
     _leaveMeeting();
   }
 
   void _approveUser(String userId) {
-    print("Approved $userId");
     setState(() {
       waitingUsers.removeWhere((u) => u['userId'] == userId);
     });
@@ -109,7 +105,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
   }
 
   void _rejectUser(String userId) {
-    print("Rejected $userId");
     setState(() {
       waitingUsers.removeWhere((u) => u['userId'] == userId);
     });
@@ -199,7 +194,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
             ],
           ),
 
-          // Overlay Waiting Room at top center if open and host, with transparent background
           if (isHost && isWaitingRoomOpen)
             Positioned(
               top: 20,
@@ -227,7 +221,6 @@ class _MeetingScreenState extends State<MeetingScreen> {
               ),
             ),
 
-          // Optional: A subtle dark overlay behind the waiting room to reduce distraction but keep transparency
           if (isHost && isWaitingRoomOpen)
             Positioned.fill(
               child: IgnorePointer(

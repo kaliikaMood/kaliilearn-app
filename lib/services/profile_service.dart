@@ -8,7 +8,7 @@ class ProfileService {
   Future<Map<String, dynamic>?> fetchProfile() async {
     final url = Uri.parse('$_baseUrl/profile');
     try {
-      final token = await AuthService.getToken(); // get the saved token
+      final token = await AuthService.getToken();
       if (token == null) {
         print('No auth token found');
         return null;
@@ -18,21 +18,18 @@ class ProfileService {
         url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',  // pass the token here
+          'Authorization': 'Bearer $token',
         },
       );
 
       if (response.statusCode == 200) {
-        print('Profile response body: ${response.body}');
         final decoded = json.decode(response.body);
 
-        // If profile data is nested in a "data" field, return that; otherwise return full decoded map
         if (decoded is Map<String, dynamic> && decoded.containsKey('data')) {
           final data = decoded['data'];
           if (data is Map<String, dynamic>) {
             return data;
           } else {
-            print('Unexpected "data" field format in profile response.');
             return null;
           }
         }
@@ -53,7 +50,6 @@ class ProfileService {
     try {
       final token = await AuthService.getToken();
       if (token == null) {
-        print('No auth token found');
         return false;
       }
 

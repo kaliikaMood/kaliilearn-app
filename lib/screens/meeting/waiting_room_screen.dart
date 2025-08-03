@@ -25,8 +25,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
 
-    print('[WaitingRoomScreen] didChangeDependencies args: $args');
-
     if (args == null || args['meetingId'] == null || args['userId'] == null || args['userName'] == null) {
       print('[WaitingRoomScreen] Missing required arguments, popping screen.');
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Missing meeting info')));
@@ -68,7 +66,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         return;
       }
 
-      // Updated status check - status is a String
       if (status == 'denied') {
         print('[WaitingRoomScreen] Access denied by host.');
         _showDeniedDialog();
@@ -97,11 +94,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   void _showDeniedDialog() {
     if (_hasLeft) {
-      print('[WaitingRoomScreen] User already left, not showing denied dialog.');
       return;
     }
 
-    print('[WaitingRoomScreen] Showing access denied dialog.');
     _pollingTimer?.cancel();
     _hasLeft = true;
 
@@ -113,8 +108,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context); // Close dialog
-              Navigator.pop(context); // Go back to join screen
+              Navigator.pop(context);
+              Navigator.pop(context);
               print('[WaitingRoomScreen] User acknowledged access denied and returned to join screen.');
             },
             child: const Text('OK'),
@@ -134,7 +129,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('[WaitingRoomScreen] Building UI.');
     return Scaffold(
       appBar: const KLAppBar(title: 'Waiting Room'),
       backgroundColor: KLColors.background,

@@ -30,6 +30,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^5.0.0
   web_socket_channel: ^3.0.3
+  logger: ^2.6.1
 
 dev_dependencies:
   flutter_test:

@@ -21,7 +21,6 @@ class _OngoingMeetingsSectionState extends State<OngoingMeetingsSection> {
   }
 
   Future<void> _fetchMeetings() async {
-    print('Fetching meetings...');
     setState(() {
       _loading = true;
       _error = null;
@@ -29,7 +28,6 @@ class _OngoingMeetingsSectionState extends State<OngoingMeetingsSection> {
 
     try {
       final meetings = await MeetingService.getAllMeetings();
-      print('Meetings fetched: ${meetings.length}');
       setState(() {
         _meetings = meetings;
         _loading = false;
@@ -44,16 +42,13 @@ class _OngoingMeetingsSectionState extends State<OngoingMeetingsSection> {
   }
 
   void _onMeetingTap(String? meetingId) {
-    print('Meeting tapped with ID: $meetingId');
     if (meetingId == null || meetingId.isEmpty) {
-      print('No meeting ID found, not navigating.');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No meeting ID available')),
       );
       return;
     }
 
-    print('Navigating to /join-meeting with ID: $meetingId');
     Navigator.pushNamed(
       context,
       '/join-meeting',

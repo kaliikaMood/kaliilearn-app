@@ -94,7 +94,6 @@ class MediasoupService {
     _socket!.connect();
   }
 
-  /// Initialize local media stream (camera + mic)
   Future<void> initLocalMedia() async {
     final mediaConstraints = <String, dynamic>{
       'audio': true,
@@ -105,7 +104,6 @@ class MediasoupService {
     onLocalStream?.call(_localStream!);
   }
 
-  /// Creates a send transport (peer connection) and produces media to server
   Future<void> createSendTransport() async {
     if (_socket == null || _localStream == null) {
       print('Socket or localStream is null, cannot create send transport');
@@ -117,14 +115,12 @@ class MediasoupService {
       throw Exception('No current meeting set in MeetingService');
     }
 
-    // Create peer connection for sending media
     final pc = await createPeerConnection({
       'iceServers': [
         {'urls': 'stun:stun.l.google.com:19302'}
       ]
     });
 
-    // Add all tracks from local stream to this peer connection
     _localStream!.getTracks().forEach((track) {
       pc.addTrack(track, _localStream!);
     });
@@ -142,14 +138,18 @@ class MediasoupService {
     final offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
 
+    // Emit produce event with 2 args only
     _socket!.emit('produce', {
       'meetingId': meetingId,
-      'transportId': '', // Provide transportId from backend if needed
-      'kind': 'video', // or 'audio', consider iterating over tracks for accuracy
-      'rtpParameters': {}, // RTP parameters can be added if available
+      'transportId': '',
+      'kind': 'video',
+      'rtpParameters': {},
       'sdp': offer.sdp,
       'type': offer.type,
-    }, (response) {
+    });
+
+    // Listen once for the produce response
+    _socket!.once('produceResponse', (response) {
       if (response != null && response['id'] != null) {
         print('Producer created with id: ${response['id']}');
       }
@@ -158,7 +158,6 @@ class MediasoupService {
     _peerConnections['local'] = pc;
   }
 
-  /// Consume media from a producer identified by producerSocketId
   Future<void> _consumeFromProducer(String producerSocketId) async {
     if (_socket == null) {
       print('Socket is null, cannot consume');
@@ -171,7 +170,11 @@ class MediasoupService {
       return;
     }
 
-    _socket!.emit('getProducers', {'meetingId': meetingId}, (producers) async {
+    // Emit getProducers event
+    _socket!.emit('getProducers', {'meetingId': meetingId});
+
+    // Listen once for getProducers response
+    _socket!.once('getProducersResponse', (producers) async {
       if (producers is List && producers.isNotEmpty) {
         final producer = producers.firstWhere(
           (p) => p['socketId'] == producerSocketId,
@@ -189,7 +192,6 @@ class MediasoupService {
           return;
         }
 
-        // Create peer connection for consuming media
         final pc = await createPeerConnection({
           'iceServers': [
             {'urls': 'stun:stun.l.google.com:19302'}
@@ -203,12 +205,15 @@ class MediasoupService {
           }
         };
 
-        // Request server to create consumer
+        // Emit consume event
         _socket!.emit('consume', {
           'meetingId': meetingId,
           'producerId': producerId,
-          'rtpCapabilities': {}, // Provide actual RTP capabilities here if needed
-        }, (consumeResponse) async {
+          'rtpCapabilities': {},
+        });
+
+        // Listen once for consume response
+        _socket!.once('consumeResponse', (consumeResponse) async {
           if (consumeResponse != null && consumeResponse['id'] != null) {
             final sdp = consumeResponse['rtpParameters']?['sdp'] ?? '';
             if (sdp.isEmpty) {
@@ -236,47 +241,40 @@ class MediasoupService {
     });
   }
 
-  /// Toggles waiting room open/close
   void toggleWaitingRoom(bool open) {
     final meetingId = MeetingService.currentMeetingId;
     if (meetingId == null) return;
     _socket?.emit('toggleWaitingRoom', {'meetingId': meetingId, 'isOpen': open});
   }
 
-  /// Ends the meeting
   void endMeeting() {
     final meetingId = MeetingService.currentMeetingId;
     if (meetingId == null) return;
     _socket?.emit('endmeeting', {'meetingId': meetingId});
   }
 
-  /// Mutes all participants
   void muteAll() {
     _socket?.emit('muteAll', {});
   }
 
-  /// Approve a user in waiting room
   void approveUser(String userId) {
     final meetingId = MeetingService.currentMeetingId;
     if (meetingId == null) return;
     _socket?.emit('approveUser', {'meetingId': meetingId, 'userId': userId});
   }
 
-  /// Reject a user in waiting room
   void rejectUser(String userId) {
     final meetingId = MeetingService.currentMeetingId;
     if (meetingId == null) return;
     _socket?.emit('rejectUser', {'meetingId': meetingId, 'userId': userId});
   }
 
-  /// Toggle local mic enabled/disabled
   void toggleMic(bool enabled) {
     _localStream?.getAudioTracks().forEach((track) {
       track.enabled = enabled;
     });
   }
 
-  /// Clean up resources
   void dispose() {
     _localStream?.dispose();
     for (final pc in _peerConnections.values) {

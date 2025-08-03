@@ -27,15 +27,11 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
 
-    print('[JoinMeetingScreen] didChangeDependencies args: $args');
-
     if (args != null && args['meetingId'] != null) {
       _meetingIdController.text = args['meetingId'];
       _isMeetingIdReadOnly = true;
-      print('[JoinMeetingScreen] Meeting ID prefilled and set to read-only: ${args['meetingId']}');
     } else {
       _isMeetingIdReadOnly = false;
-      print('[JoinMeetingScreen] Meeting ID is editable');
     }
 
     if (_loadingProfile) {
@@ -73,7 +69,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
 
   Future<void> _joinMeeting() async {
     if (_joining) {
-      print('[JoinMeetingScreen] Already joining, ignoring repeated tap.');
       return;
     }
 
@@ -83,7 +78,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
     print('[JoinMeetingScreen] Attempting to join meeting with meetingId="$meetingId", userName="$userName", isHost=$_isHost');
 
     if (meetingId.isEmpty || userName.isEmpty) {
-      print('[JoinMeetingScreen] Meeting ID or User Name is empty, aborting join.');
       return;
     }
 
@@ -93,7 +87,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
 
     try {
       final userId = _profileData?['id'];
-      print('[JoinMeetingScreen] Current user ID: $userId');
       if (userId == null) {
         throw Exception('User ID missing from profile.');
       }
@@ -111,7 +104,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
             'isHost': true,
           });
         } else {
-          print('[JoinMeetingScreen] Host redirecting to start meeting screen.');
           Navigator.pushNamed(context, '/start-meeting', arguments: {
             'meetingId': meetingId,
             'userName': userName,
@@ -165,7 +157,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
   }
 
   void _showDeniedDialog() {
-    print('[JoinMeetingScreen] Showing access denied dialog.');
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -174,8 +165,8 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context); // Close dialog
-              Navigator.pop(context); // Return to previous screen
+              Navigator.pop(context);
+              Navigator.pop(context);
               print('[JoinMeetingScreen] User acknowledged access denied and returned.');
             },
             child: const Text('OK'),
@@ -187,7 +178,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
 
   Widget _buildAvatar() {
     if (_profileData == null) {
-      print('[JoinMeetingScreen] No profile data available, showing default avatar.');
       return const CircleAvatar(
         radius: 40,
         backgroundColor: KLColors.muted,
@@ -199,7 +189,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
     final String? name = _profileData!['name'];
 
     if (profilePicUrl != null && profilePicUrl.isNotEmpty) {
-      print('[JoinMeetingScreen] Showing profile picture avatar.');
       return CircleAvatar(
         radius: 40,
         backgroundImage: NetworkImage(profilePicUrl),
@@ -217,7 +206,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
       initials = initials.toUpperCase();
     }
 
-    print('[JoinMeetingScreen] Showing initials avatar: $initials');
     return CircleAvatar(
       radius: 40,
       backgroundColor: KLColors.primary,
@@ -280,7 +268,6 @@ class _JoinMeetingScreenState extends State<JoinMeetingScreen> {
                         onChanged: (value) {
                           setState(() {
                             _isHost = value ?? false;
-                            print('[JoinMeetingScreen] Join as Host checkbox changed: $_isHost');
                           });
                         },
                       ),
